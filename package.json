@@ -1,0 +1,25 @@
+{
+  "name": "pr-sentinel",
+  "version": "0.1.0",
+  "description": "Reviews a pull request: runs checks, applies resilience heuristics to the diff, and asks an LLM for a summary.",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "bin": {
+    "pr-sentinel": "dist/cli.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
