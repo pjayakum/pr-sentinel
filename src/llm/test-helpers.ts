@@ -31,9 +31,9 @@ export function fakeFetch(status: number, body: unknown) {
   const requests: RecordedRequest[] = [];
   const fetch = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
     requests.push({
-      url: String(input),
+      url: input instanceof Request ? input.url : input.toString(),
       headers: new Headers(init?.headers),
-      body: JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>,
+      body: JSON.parse(typeof init?.body === "string" ? init.body : "{}") as Record<string, unknown>,
     });
     return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
   };

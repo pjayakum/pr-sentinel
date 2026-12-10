@@ -9,7 +9,7 @@ const files = parseDiff(added("src/orders.ts", "app.get('/orders', async () => {
 const input = { title: "Add orders", body: "", files, checks: [], findings: [] };
 
 /** A client that returns a fixed answer, or throws, without any network. */
-function fakeClient(answer: unknown | Error, model = "claude-opus-5-5"): LlmClient & { prompts: string[] } {
+function fakeClient(answer: unknown, model = "claude-opus-5-5"): LlmClient & { prompts: string[] } {
   const prompts: string[] = [];
   return {
     provider: "anthropic",

@@ -7,7 +7,7 @@ const LOOK_AHEAD = 8;
 
 const ASYNC_EXECUTOR = /\bnew\s+Promise\s*\(\s*async\b/;
 /** The promise is handed to someone else, who may handle the rejection. */
-const HANDED_OFF = /^\s*(?:await|return|yield)\b|^\s*(?:const|let|var)\s+[\w{}\[\],\s]+=|^\s*[\w.]+\s*=/;
+const HANDED_OFF = /^\s*(?:await|return|yield)\b|^\s*(?:const|let|var)\s+[\w{}[\],\s]+=|^\s*[\w.]+\s*=/;
 
 export const unhandledRejection: Rule = {
   id: "unhandled-rejection",

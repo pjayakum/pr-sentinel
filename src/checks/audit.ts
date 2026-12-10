@@ -68,15 +68,18 @@ export type AuditReport =
   | { kind: "npm-error"; message: string }
   | { kind: "unreadable" };
 
+interface AuditJson {
+  error?: { summary?: string; code?: string };
+  metadata?: { vulnerabilities?: Record<Level, number> };
+  vulnerabilities?: Record<string, AuditVulnerability>;
+}
+
 /** Parses `npm audit --json` (report version 2, npm 7 and later). */
 export function parseAuditJson(stdout: string): AuditReport {
-  let json: {
-    error?: { summary?: string; code?: string };
-    metadata?: { vulnerabilities?: Record<Level, number> };
-    vulnerabilities?: Record<string, AuditVulnerability>;
-  };
+  let json: AuditJson;
   try {
-    json = JSON.parse(stdout);
+    // A cast, not a check: the fields read below are each guarded for absence.
+    json = JSON.parse(stdout) as AuditJson;
   } catch {
     return { kind: "unreadable" };
   }

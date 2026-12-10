@@ -6,14 +6,18 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "lint": "eslint ."
   },
   "author": "",
   "license": "MIT",
   "type": "module",
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
-    "typescript": "^7.0.2",
+    "eslint": "^10.16.0",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"
   },
   "bin": {
@@ -24,6 +28,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
+    "@octokit/rest": "^22.0.1",
+    "commander": "^15.1.0",
     "openai": "^7.72.0",
     "zod": "^4.6.7"
   }
