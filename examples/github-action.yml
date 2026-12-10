@@ -1,0 +1,77 @@
+# Example: run pr-sentinel on every pull request in another repository.
+# Copy to .github/workflows/pr-sentinel.yml in that repository.
+#
+# Fails the job when something is blocking (a failing check, or a heuristic finding at
+# --fail-on severity), so it can be made a required status check. The LLM review never
+# fails the job.
+
+name: pr-sentinel
+
+on:
+  # `pull_request`, NOT `pull_request_target`. pr-sentinel runs the PR's own code (its tests,
+  # its ESLint config). Under pull_request, a PR from a fork gets no secrets and a read-only
+  # token, so that code can't steal them. pull_request_target would hand them over.
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write # to post the report as a comment (fork PRs still get read-only)
+
+concurrency:
+  # A new push cancels the review of the previous one.
+  group: pr-sentinel-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the PR's head commit
+        uses: actions/checkout@v4
+        with:
+          # The PR's own head, not the default merge commit, so the checks run against
+          # exactly the code the diff ends at.
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: project
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install the project's dependencies (its ESLint, TypeScript, test runner)
+        working-directory: project
+        run: npm ci
+
+      - name: Check out and build pr-sentinel
+        uses: actions/checkout@v4
+        with:
+          repository: pjayakum/pr-sentinel
+          ref: main # pin a commit SHA in real use, so an update can't change your CI unannounced
+          path: pr-sentinel
+      - working-directory: pr-sentinel
+        run: npm ci && npm run build
+
+      - name: Review
+        run: >
+          node pr-sentinel/dist/cli.js "$PR_URL"
+          --cwd project
+          --llm anthropic
+          --fail-on error
+          --comment
+          --output pr-sentinel-report.md
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Not available to PRs from forks: the LLM section then says so, and the rest runs.
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # For --llm openai instead:
+          # OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-sentinel-report
+          path: pr-sentinel-report.md
+          if-no-files-found: ignore
