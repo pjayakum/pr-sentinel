@@ -14,9 +14,15 @@ const OUTBOUND_CALLS: { client: string; pattern: RegExp }[] = [
   { client: "node:http", pattern: /\bhttps?\.(?:request|get)\s*\(/ },
 ];
 
+/** A quoted string on one line: "…", '…' or `…`, allowing escaped quotes inside. */
+const STRING_LITERAL = /(["'`])(?:\\.|(?!\1).)*\1/g;
+
 /** The client name if the line makes an outbound call, otherwise undefined. */
 export function outboundClient(content: string): string | undefined {
+  // Empty string contents first, so `"fetch() failed"` in a message isn't taken for a call.
+  // `fetch(\`${base}/x\`)` still matches: the call is outside the string.
+  const code = content.replace(STRING_LITERAL, '""');
   // `function fetch(` / `async fetch(` define a function or method rather than calling one.
-  if (/\b(?:function|async)\s+fetch\s*\(/.test(content)) return undefined;
-  return OUTBOUND_CALLS.find(({ pattern }) => pattern.test(content))?.client;
+  if (/\b(?:function|async)\s+fetch\s*\(/.test(code)) return undefined;
+  return OUTBOUND_CALLS.find(({ pattern }) => pattern.test(code))?.client;
 }

@@ -38,8 +38,19 @@ describe("http-timeout", () => {
     expect(check(added("src/a.ts", "cache.fetch(key);", "async function fetch(url) {}", "prefetch(x);"))).toEqual([]);
   });
 
-  it("skips test files", () => {
-    expect(check(added("test/api.test.ts", "await fetch(url);"), added("src/__tests__/x.ts", "await fetch(url);"))).toEqual([]);
+  it("skips test files and test helper modules", () => {
+    expect(
+      check(
+        added("test/api.test.ts", "await fetch(url);"),
+        added("src/__tests__/x.ts", "await fetch(url);"),
+        added("src/llm/test-helpers.ts", "await fetch(url);"),
+      ),
+    ).toEqual([]);
+  });
+
+  it("ignores 'fetch(' inside a string, but not a call taking a template string", () => {
+    expect(check(added("src/a.ts", 'throw new Error("fetch() failed for " + id);'))).toEqual([]);
+    expect(check(added("src/a.ts", "const r = await fetch(`${base}/orders`);"))).toHaveLength(1);
   });
 
   it("ignores comments and non-code files", () => {

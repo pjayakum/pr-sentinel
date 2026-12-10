@@ -52,6 +52,12 @@ describe("hardcoded-secrets", () => {
     expect(findings).toEqual([expect.objectContaining({ line: 1, severity: "warning" })]);
   });
 
+  it("treats whole-value stand-ins like 'test-key' as placeholders, but not values that merely contain 'test'", () => {
+    expect(check(added("src/a.test.ts", 'client({ apiKey: "test-key" });', 'const password = "fake_password";'))).toEqual([]);
+    const realLooking = "test" + "9f8Q2xLm4Pz";
+    expect(check(added("src/a.ts", `const apiKey = "${realLooking}";`))).toHaveLength(1);
+  });
+
   it("checks unquoted values in config files only", () => {
     expect(check(added(".env.production", "DB_PASSWORD=hunter2hunter2"))).toHaveLength(1);
     expect(check(added("config.yml", "  api_key: abcdefgh12345678"))).toHaveLength(1);

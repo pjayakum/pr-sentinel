@@ -6,9 +6,16 @@ export function isCodeFile(path: string): boolean {
   return /\.[cm]?[jt]sx?$/.test(path) && !path.endsWith(".d.ts");
 }
 
-/** Test files: `*.test.ts`, `*.spec.js`, or anything under test/, tests/, __tests__/ or spec/. */
+/**
+ * Test code: `*.test.ts`, `*.spec.js`, test helper modules (`test-helpers.ts`, `test-utils.ts`),
+ * or anything under test/, tests/, __tests__/, spec/ or fixtures directories.
+ */
 export function isTestFile(path: string): boolean {
-  return /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(path) || /(?:^|\/)(?:__tests__|tests?|spec)\//.test(path);
+  return (
+    /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(path) ||
+    /(?:^|\/)test[-_](?:helpers|utils)\.[cm]?[jt]sx?$/.test(path) ||
+    /(?:^|\/)(?:__tests__|tests?|spec|__fixtures__|fixtures)\//.test(path)
+  );
 }
 
 /**

@@ -48,8 +48,13 @@ const UNQUOTED_ASSIGNMENT: SecretPattern = {
   severity: "warning",
 };
 
-/** Values that are obviously not real secrets: templates, env references, examples. */
-const PLACEHOLDER = /^\$\{|^\$[A-Z_]|^<|^\{\{|process\.env|changeme|example|your[_-]|xxxx|\*\*\*|placeholder|dummy|redacted/i;
+/**
+ * Values that are obviously not real secrets: templates, env references, examples, and
+ * whole-value stand-ins like "test-key" or "fake_token". The last part is anchored at both
+ * ends, so a real value that merely contains "test" is still reported.
+ */
+const PLACEHOLDER =
+  /^\$\{|^\$[A-Z_]|^<|^\{\{|process\.env|changeme|example|your[_-]|xxxx|\*\*\*|placeholder|dummy|redacted|^(?:test|fake|mock|sample)(?:[-_][a-z]+)*$/i;
 
 /** Generated files full of hashes that look like secrets but aren't. */
 const SKIPPED_FILES = /(?:^|\/)(?:package-lock\.json|yarn\.lock|pnpm-lock\.yaml|npm-shrinkwrap\.json)$/;
