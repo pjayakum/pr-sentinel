@@ -24,7 +24,7 @@
     "pr-sentinel": "dist/cli.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
@@ -32,5 +32,12 @@
     "commander": "^15.1.0",
     "openai": "^7.72.0",
     "zod": "^4.6.7"
+  },
+  "files": [
+    "dist"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pjayakum/pr-sentinel.git"
   }
 }

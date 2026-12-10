@@ -13,6 +13,8 @@ export type LlmOutcome =
       provider: Provider;
       /** The model that answered (after any fallback). */
       model: string;
+      /** The model asked for; differs from `model` when the provider fell back to another. */
+      requestedModel: string;
       /** Files the model was not shown, to fit the size limit. */
       omittedFiles: string[];
       /** File or line references the model made that don't exist in the diff; they were removed. */
@@ -55,6 +57,7 @@ export async function runLlmReview(
     review,
     provider: client.provider,
     model: answer.model,
+    requestedModel: client.model,
     omittedFiles: prompt.omittedFiles,
     ungroundedRefs,
   };

@@ -31,6 +31,7 @@ describe("runLlmReview", () => {
       review: VALID_REVIEW,
       provider: "anthropic",
       model: "claude-opus-4-8",
+      requestedModel: "claude-opus-5-5",
       omittedFiles: [],
       ungroundedRefs: 0,
     });
